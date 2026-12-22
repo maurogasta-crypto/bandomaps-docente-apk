@@ -2,7 +2,8 @@
 
 BandoMaps (https://tocatoca-il7f.vercel.app/) dentro de un WebView, hecho con la plantilla de `maurogasta-crypto/casaverde-apk`. Hay **dos APK** que se firman con llaves distintas y pueden convivir en un teléfono: `bandomaps-alumno-apk` y `bandomaps-docente-apk`. Lo que ve cada persona lo decide su cuenta, no la APK.
 
-- **Se actualiza sola**: la app abre la página publicada. Sólo hace falta una APK nueva cuando cambia la parte de Android (permisos).
+- **El contenido se actualiza solo**: la app abre la página publicada. Sólo hace falta una APK nueva cuando cambia la parte de Android (permisos).
+- **La APK se actualiza con un botón** (`Actualizar.java`, como Timón y Gestos): al abrirla, a lo sumo cada 6 horas, mira el título del release `ultimo` («<nombre> · corrida N», N = `versionCode`, lo pone `apk.yml`); si N es más nuevo que el instalado aparece una barra «Hay una versión nueva» con **Actualizar**: baja la APK y Android la instala encima (siempre pide confirmar; la primera vez pide permitir «Instalar apps desconocidas» para esta app). No manda ningún dato. **Si se cambia el título del release o el `-PvCode` del workflow, cambia `corridaDelTitulo` en la misma tanda.** Una APK anterior a esta función no tiene el botón: hay que instalar encima UNA vez a mano.
 - **Micrófono y cámara**: la escucha del bandoneón y, más adelante, el chat con fotos y notas de voz. La app sólo los concede a la página propia y sólo si la persona los autoriza en el teléfono (`onPermissionRequest`).
 - **Archivos**: el selector del teléfono para adjuntar imágenes y sonidos.
 - **Puente** `BandoNativa`: `tipo()` devuelve «alumno» o «docente»; `version()`, la de la app.

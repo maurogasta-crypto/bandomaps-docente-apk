@@ -1,7 +1,7 @@
 name: APK de BandoMaps (profesor y administrador)
 
 # Arma la APK de un sitio del ecosistema (un WebView que abre la página publicada, con el chat y el micrófono); lo propio de cada app está en app.properties y la deja en el release «ultimo».
-# La firma SIEMPRE con la llave de BandoMaps Profesor, que vive en los secretos del repo (FIRMA_JKS, FIRMA_STORE_PASS, FIRMA_KEY_PASS):
+# La firma SIEMPRE con la llave de BandoMaps, que vive en los secretos del repo (FIRMA_JKS, FIRMA_STORE_PASS, FIRMA_KEY_PASS):
 # así cada APK nueva se instala ENCIMA de la anterior. Sin los secretos, no se publica nada.
 on:
   push:
@@ -47,7 +47,9 @@ jobs:
       - name: Compilar
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
+          VC=$(( $(date +%s) / 60 ))
+          echo "VC=$VC" >> "$GITHUB_ENV"
+          ./gradlew --no-daemon assembleRelease -PvCode=$VC
           cp app/build/outputs/apk/release/app-release.apk "$apk"
 
       - name: Verificar la firma
@@ -58,7 +60,7 @@ jobs:
           echo "Huella de la APK (SHA-256): $HUELLA"
           # Si el repo fija la huella esperada en la variable HUELLA_ESPERADA (Settings → Variables), tiene que coincidir.
           if [ -n "${{ vars.HUELLA_ESPERADA }}" ] && [ "$HUELLA" != "${{ vars.HUELLA_ESPERADA }}" ]; then
-            echo "::error::La APK no está firmada con la llave de BandoMaps Profesor: no se instalaría encima de la anterior. No se publica."
+            echo "::error::La APK no está firmada con la llave de BandoMaps: no se instalaría encima de la anterior. No se publica."
             exit 1
           fi
 
@@ -68,3 +70,5 @@ jobs:
         run: |
           gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de $nombre" --notes "La última APK de $nombre. Se instala tocándola desde el teléfono." --prerelease
           gh release upload ultimo "$apk" --clobber
+          # El título lleva la corrida (el versionCode): la app lo lee para saber si hay una versión nueva (Actualizar.java).
+          gh release edit ultimo --title "$nombre · corrida $VC"

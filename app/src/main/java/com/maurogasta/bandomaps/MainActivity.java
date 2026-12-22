@@ -16,6 +16,11 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -32,6 +37,8 @@ public class MainActivity extends Activity {
     private static final int ARCHIVO = 7, PERMISOS = 8;
     private WebView web;
     private ValueCallback<Uri[]> alElegir;
+    private LinearLayout barra;                                // «Hay una versión nueva» con su botón Actualizar
+    private TextView barraTexto;
     private PermissionRequest pendiente;                       // un pedido de micrófono o cámara que espera la respuesta del teléfono
 
     private static boolean esNuestra(Uri u) {
@@ -43,7 +50,28 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
-        setContentView(web);
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(LinearLayout.VERTICAL);
+        barra = new LinearLayout(this);
+        barra.setOrientation(LinearLayout.HORIZONTAL);
+        barra.setGravity(Gravity.CENTER_VERTICAL);
+        barra.setBackgroundColor(0xFF1D3A36);
+        barra.setPadding(24, 12, 24, 12);
+        barra.setVisibility(View.GONE);
+        barraTexto = new TextView(this);
+        barraTexto.setTextColor(0xFFFFFFFF);
+        barraTexto.setTextSize(14);
+        barraTexto.setText("Hay una versión nueva de la app.");
+        barra.addView(barraTexto, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        Button actualizar = new Button(this);
+        actualizar.setText("Actualizar");
+        actualizar.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            Actualizar.instalar(MainActivity.this, new Actualizar.Decir() { @Override public void dice(String t) { barraTexto.setText(t); } });
+        } });
+        barra.addView(actualizar);
+        raiz.addView(barra, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        raiz.addView(web, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(raiz);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -85,6 +113,14 @@ public class MainActivity extends Activity {
             @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (pendiente == r) pendiente = null; }
         });
         if (b != null) web.restoreState(b); else web.loadUrl(BASE);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // A lo sumo cada 6 horas pregunta si hay una APK más nueva; si la hay, aparece la barra de arriba.
+        Actualizar.revisar(this, false, new Actualizar.Oyente() { @Override public void listo(boolean hay) {
+            barra.setVisibility(hay ? View.VISIBLE : View.GONE);
+        } });
     }
 
     private void atender(PermissionRequest r) {
@@ -137,5 +173,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return "1.0"; }
         /** «alumno» o «docente» (profesor y administrador): qué APK es esta. */
         @JavascriptInterface public String tipo() { return BuildConfig.TIPO; }
+        /** ¿Hay una APK más nueva publicada? (la página puede avisarlo; el botón está en la barra de la app). */
+        @JavascriptInterface public boolean hayVersionNueva() { return Actualizar.hayNueva(MainActivity.this); }
     }
 }
