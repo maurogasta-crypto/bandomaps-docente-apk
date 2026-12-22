@@ -48,11 +48,11 @@ final class Actualizador {
                     c.disconnect();
                     sp.edit().putLong("ultima", System.currentTimeMillis()).apply();
                 } catch (Exception e) {
-                    if (manual) aviso(a, "No pude consultar si hay versión nueva. Probá con conexión.");
+                    if (manual) aviso(a, Textos.t(a, "No pude consultar si hay versión nueva. Probá con conexión.", "Couldn't check for a new version. Try again when you're online."));
                     return;
                 }
                 if (nueva > BuildConfig.VERSION_CODE) ofrecer(a, "https://github.com/" + BuildConfig.REPO + "/releases/download/ultimo/" + BuildConfig.APK);
-                else if (manual) aviso(a, "Ya tenés la última versión.");
+                else if (manual) aviso(a, Textos.t(a, "Ya tenés la última versión.", "You already have the latest version."));
             }
         }).start();
     }
@@ -68,15 +68,15 @@ final class Actualizador {
             @Override public void run() {
                 if (a.isFinishing()) { ofrecida = false; return; }
                 new AlertDialog.Builder(a)
-                    .setTitle("Hay una versión nueva")
-                    .setMessage("Se baja la nueva versión de la app y, al terminar, tocá el archivo para instalarla encima (no se pierde nada).")
-                    .setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+                    .setTitle(Textos.t(a, "Hay una versión nueva", "There's a new version"))
+                    .setMessage(Textos.t(a, "Se baja la nueva versión de la app y, al terminar, tocá el archivo para instalarla encima (no se pierde nada).", "The new version downloads; when it finishes, tap the file to install it over this one (nothing is lost)."))
+                    .setPositiveButton(Textos.t(a, "Actualizar", "Update"), new DialogInterface.OnClickListener() {
                         @Override public void onClick(DialogInterface d, int w) {
                             ofrecida = false;
                             try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* sin navegador: nada que hacer */ }
                         }
                     })
-                    .setNegativeButton("Después", new DialogInterface.OnClickListener() {
+                    .setNegativeButton(Textos.t(a, "Después", "Later"), new DialogInterface.OnClickListener() {
                         @Override public void onClick(DialogInterface d, int w) { ofrecida = false; }
                     })
                     .setOnCancelListener(new DialogInterface.OnCancelListener() {

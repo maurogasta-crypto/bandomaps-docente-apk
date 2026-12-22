@@ -6,6 +6,7 @@ BandoMaps (https://tocatoca-il7f.vercel.app/) dentro de un WebView, hecho con la
 - **La APK se actualiza con un aviso** (`Actualizador.java`, de la plantilla; `PROTOCOLO-APK.md` de `datos-taller`): cada compilación publica `version.json` junto a la APK; al abrir (a lo sumo cada 6 h) la app lo compara con su número y, si hay una más nueva, ofrece «Actualizar» (baja la APK y la persona toca «Instalar»; Android no deja instalar en silencio ni se pide `REQUEST_INSTALL_PACKAGES`). La página puede ofrecer un botón con `BandoNativa.buscarActualizacion()` y mostrar `BandoNativa.compilacion()`. El repo tiene que ser público (`repo=` de `app.properties`). Una APK anterior a esto no sabe buscar: hay que instalar encima UNA vez a mano.
 - **Micrófono y cámara**: la escucha del bandoneón y, más adelante, el chat con fotos y notas de voz. La app sólo los concede a la página propia y sólo si la persona los autoriza en el teléfono (`onPermissionRequest`).
 - **Archivos**: el selector del teléfono para adjuntar imágenes y sonidos.
+- **Castellano e inglés** (22-dic-2026): la página se traduce sola (selector en la cuenta y al entrar) y le avisa a la app con `BandoNativa.idioma("en")`; los avisos propios de Android están en `Textos.java`, en los dos idiomas.
 - **Puente** `BandoNativa`: `tipo()` devuelve «alumno» o «docente»; `version()`, la de la app.
 - Los enlaces de afuera (WhatsApp, teléfono, otros sitios) se abren con la app del teléfono.
 

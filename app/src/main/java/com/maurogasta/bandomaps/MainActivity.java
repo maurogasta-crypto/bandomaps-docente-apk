@@ -58,14 +58,14 @@ public class MainActivity extends Activity {
                 if (esNuestra(u)) return false;
                 // Lo de afuera (WhatsApp, teléfono, otros sitios) se abre con la app del teléfono, no adentro.
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
-                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No hay con qué abrir ese enlace", Toast.LENGTH_SHORT).show(); }
+                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, Textos.t(MainActivity.this, "No hay con qué abrir ese enlace", "No app can open that link"), Toast.LENGTH_SHORT).show(); }
                 return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
                     v.loadDataWithBaseURL(null, "<html><body style='font-family:sans-serif;text-align:center;padding:48px 24px'>"
-                        + "<h2>Sin conexión</h2><p>No se pudo abrir BandoMaps. Revisá la señal.</p>"
-                        + "<p><a href='" + BASE + "'>Reintentar</a></p></body></html>", "text/html", "utf-8", null);
+                        + Textos.t(MainActivity.this, "<h2>Sin conexión</h2><p>No se pudo abrir BandoMaps. Revisá la señal.</p>", "<h2>No connection</h2><p>BandoMaps couldn't be opened. Check your signal.</p>")
+                        + "<p><a href='" + BASE + "'>" + Textos.t(MainActivity.this, "Reintentar", "Try again") + "</a></p></body></html>", "text/html", "utf-8", null);
                 }
             }
         });
@@ -140,6 +140,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String tipo() { return BuildConfig.TIPO; }
         /** Número de compilación instalado (sube con cada APK nueva). */
         @JavascriptInterface public int compilacion() { return BuildConfig.VERSION_CODE; }
+        /** La página avisa el idioma elegido («es» o «en»): los avisos propios de la APK lo siguen. */
+        @JavascriptInterface public void idioma(String l) { Textos.guardar(MainActivity.this, l); }
         /** Botón «Buscar actualización» de la página: avisa si hay APK nueva o dice que ya está al día. */
         @JavascriptInterface public void buscarActualizacion() { Actualizador.buscar(MainActivity.this, true); }
     }
