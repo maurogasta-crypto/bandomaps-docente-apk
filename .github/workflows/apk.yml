@@ -69,6 +69,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de $nombre" --notes "La última APK de $nombre. Se instala tocándola desde el teléfono." --prerelease
-          gh release upload ultimo "$apk" --clobber
-          # El título lleva la corrida (el versionCode): la app lo lee para saber si hay una versión nueva (Actualizar.java).
-          gh release edit ultimo --title "$nombre · corrida $VC"
+          echo "{\"versionCode\":$VC}" > version.json
+          gh release upload ultimo "$apk" version.json --clobber
