@@ -85,8 +85,12 @@ public class MainActivity extends Activity {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (pendiente == r) pendiente = null; }
         });
-        if (b != null) web.restoreState(b); else web.loadUrl(BASE);
+        if (b != null) web.restoreState(b);
+        Entrada.abrir(this, web, BASE, b != null);   // con la sesión que registró Timón, si hay
     }
+
+    /** Volver a tocar el ícono: la página sigue donde estaba, salvo que Timón tenga una sesión nueva. */
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); Entrada.abrir(this, web, BASE, true); }
 
     private void atender(PermissionRequest r) {
         if (!esNuestra(r.getOrigin())) { r.deny(); return; }

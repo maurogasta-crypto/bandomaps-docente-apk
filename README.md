@@ -10,6 +10,7 @@ BandoMaps (https://tocatoca-il7f.vercel.app/) dentro de un WebView, hecho con la
 - **Ícono** (22-dic-2026): el logo de BandoMaps, el fuelle abierto en colores con el pin verde; se rehace con `herramientas/iconos.py` desde los dos PNG de `herramientas/logo/` de `tocatoca`.
 - **Puente** `BandoNativa`: `tipo()` devuelve «alumno» o «docente»; `version()`, la de la app.
 - Los enlaces de afuera (WhatsApp, teléfono, otros sitios) se abren con la app del teléfono.
+- **Entrar una sola vez** (`Entrada.java`, 24-dic-2026): si Timón está en el teléfono, al abrir se le pide la sesión de esta app (se comprueban las dos firmas; la contraseña no viaja) y, si falta algo —confirmar el mail, que aprueben el pedido—, se muestra el aviso. Sin Timón, abre como siempre. `PROTOCOLO-APK.md` de `datos-taller`.
 
 ## Compilación y firma
 

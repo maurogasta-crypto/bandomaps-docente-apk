@@ -9,6 +9,11 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Para pedirle la sesión a Timón (Entrada.java): sin esto, Android 11 en adelante no lo deja ver. -->
+    <queries>
+        <package android:name="com.maurogasta.pizarra" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
